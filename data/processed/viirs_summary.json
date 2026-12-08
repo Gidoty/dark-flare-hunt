@@ -1,0 +1,231 @@
+{
+ "meta": {
+  "accessed": "2026-12-08",
+  "year": 2025,
+  "n_control_sites": 108,
+  "products_used": [
+   "VIIRS_NOAA20_SP",
+   "VIIRS_NOAA21_SP",
+   "VIIRS_SNPP_SP"
+  ],
+  "availability": {
+   "VIIRS_NOAA20_NRT": [
+    "2026-09-01",
+    "2026-12-08"
+   ],
+   "VIIRS_NOAA20_SP": [
+    "2018-04-01",
+    "2026-08-31"
+   ],
+   "VIIRS_NOAA21_NRT": [
+    "2024-01-17",
+    "2026-12-08"
+   ],
+   "VIIRS_NOAA21_SP": [
+    "2023-03-01",
+    "2026-08-31"
+   ],
+   "VIIRS_SNPP_NRT": [
+    "2026-09-01",
+    "2026-11-02"
+   ],
+   "VIIRS_SNPP_SP": [
+    "2012-01-20",
+    "2026-08-31"
+   ]
+  },
+  "empty_firms_chunks": [
+   [
+    "VIIRS_SNPP_SP",
+    "2024-05-30",
+    5
+   ]
+  ],
+  "regional_assessable_months": {
+   "2023-01": false,
+   "2023-02": true,
+   "2023-03": true,
+   "2023-04": true,
+   "2023-05": true,
+   "2023-06": false,
+   "2023-07": false,
+   "2023-08": false,
+   "2023-09": false,
+   "2023-10": true,
+   "2023-11": true,
+   "2023-12": true,
+   "2024-01": true,
+   "2024-02": true,
+   "2024-03": true,
+   "2024-04": true,
+   "2024-05": true,
+   "2024-06": true,
+   "2024-07": false,
+   "2024-08": false,
+   "2024-09": false,
+   "2024-10": false,
+   "2024-11": true,
+   "2024-12": true,
+   "2025-01": true,
+   "2025-02": true,
+   "2025-03": true,
+   "2025-04": true,
+   "2025-05": true,
+   "2025-06": true,
+   "2025-07": false,
+   "2025-08": true,
+   "2025-09": false,
+   "2025-10": true,
+   "2025-11": true,
+   "2025-12": true
+  },
+  "config": {
+   "viirs": {
+    "match_radius_m": 750,
+    "active_min_nights": 2,
+    "persist_window_months": 6,
+    "persist_min_active": 5,
+    "gap_min_months": 3,
+    "region_min_share": 0.5
+   }
+  }
+ },
+ "sites": {
+  "s_3807": {
+   "has_gap": true,
+   "gap_start": "2024-11",
+   "gap_months": 12,
+   "gap_resolved": false,
+   "active_months_year": 0,
+   "nights_year": 0
+  },
+  "s_3781": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 0,
+   "nights_year": 2
+  },
+  "s_4036a": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 0,
+   "nights_year": 0
+  },
+  "s_3865": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 0,
+   "nights_year": 0
+  },
+  "s_3777": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 0,
+   "nights_year": 1
+  },
+  "s_4041a": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 12,
+   "nights_year": 222
+  },
+  "s_3991": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 12,
+   "nights_year": 183
+  },
+  "s_3941": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 12,
+   "nights_year": 223
+  },
+  "s_3971": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 12,
+   "nights_year": 190
+  },
+  "s_3909": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 12,
+   "nights_year": 167
+  },
+  "s_3978": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 12,
+   "nights_year": 238
+  },
+  "s_3683": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 12,
+   "nights_year": 188
+  },
+  "s_3986": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 12,
+   "nights_year": 207
+  },
+  "s_3939": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 12,
+   "nights_year": 219
+  },
+  "s_3874": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 12,
+   "nights_year": 219
+  },
+  "s_3943a": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 12,
+   "nights_year": 137
+  },
+  "s_3914": {
+   "has_gap": false,
+   "gap_start": null,
+   "gap_months": 0,
+   "gap_resolved": null,
+   "active_months_year": 12,
+   "nights_year": 194
+  }
+ }
+}

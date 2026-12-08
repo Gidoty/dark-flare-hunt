@@ -13,16 +13,17 @@ A fifth value, `NO_FLAG`, is neutral: the scene was assessable and nothing neede
 
 **Live map:** see "How to run" below for enabling GitHub Pages (`docs/` folder).
 
-## Status: read this first
+## Status
 
 | Stage | State |
 |---|---|
 | Site list (17 onshore sites, EOG catalogue) | Done |
-| Sentinel-2 hot spot, detectability, methane screen | Done, run on real 2025 scenes |
-| **NASA FIRMS VIIRS night heat and the dark-candidate test** | **Code and tests done, NOT yet run on real data.** It needs a free FIRMS key that was not available to the build session. |
-| VIIRS vs Sentinel-2 validation | Not run, for the same reason |
+| NASA FIRMS VIIRS night heat, persistence, dark-candidate test | **Done on real data** (2023 to 2025, three satellites) |
+| Sentinel-2 hot spot, detectability, methane screen | Done on real 2025 scenes |
+| VIIRS vs Sentinel-2 validation | Done (small sample, see Results) |
+| Web map | Done, reads `docs/data/sites_results.json` |
 
-Until the VIIRS stage runs, no site can be labelled `DARK_CANDIDATE`, and the map says so in a banner. Nothing is simulated or filled in. To finish: put your key in `.env` and run `python -m dfh.viirs && python -m dfh.build && python -m dfh.validate`.
+Live status, class counts and known issues: [`STATUS.md`](STATUS.md).
 
 ## Problem
 
@@ -45,9 +46,11 @@ Year used: **2025** (Sentinel-2 coverage is complete; the FIRMS 2025 coverage ch
 
 **C. Labels.** `dfh/classify.py` combines them. Order: S2 hot spot gives BURNING; a screen-positive assessable scene without hot spot gives PLUME_CANDIDATE; VIIRS heat in the month gives BURNING; a VIIRS sustained gap gives DARK_CANDIDATE (basis noted as with or without a clear S2 scene); an unassessable scene gives NOT_ASSESSABLE.
 
-**Changes made after looking at data (disclosed).** (1) Reflectance offset and duplicate-tile bugs were found on the first test site and fixed. (2) Strong flames saturate B11 and B12, pushing B12/B11 to about 1, so a saturation branch was added to the hot-spot test. (3) The first methane-screen pass produced 13 flags, all with implausible 33% to 120% B12 drops, so a physical ceiling (25%) and a sensitivity check were added. No threshold was tuned to improve a validation number; validation has not been run.
+**Changes made after looking at data (disclosed).** (1) Reflectance offset and duplicate-tile bugs were found on the first test site and fixed. (2) Strong flames saturate B11 and B12, pushing B12/B11 to about 1, so a saturation branch was added to the hot-spot test. (3) The first methane-screen pass produced 13 flags, all with implausible 33% to 120% B12 drops, so a physical ceiling (25%) and a sensitivity check were added. (4) The first real VIIRS run found **no** dark candidate, although `s_3807` shows a textbook shutdown pattern. Two inconsistencies in my own persistence logic were the cause: regionally unusable months counted against persistence, and a gap, once established, could not continue through later short quiet runs. Both were fixed (such months are now skipped, and an established gap continues until heat returns), with unit tests. The fix is what produced the one DARK_CANDIDATE below, so read that label with this history in mind. No threshold was tuned to improve the validation numbers.
 
-## Results (2025, Sentinel-2 part, real data)
+## Results (2025, real data)
+
+Per-site Sentinel-2 summary:
 
 | Site | Group | Lat, Lon | S2 scenes | Assessable | Hot-spot scenes | Plume candidates |
 |---|---|---|---|---|---|---|
@@ -69,14 +72,46 @@ Year used: **2025** (Sentinel-2 coverage is complete; the FIRMS 2025 coverage ch
 | s_3865 | gap | 4.852, 5.692 | 100 | 6 | 1 | 1 |
 | s_4036a | gap | 5.003, 7.169 | 201 | 13 | 0 | 4 |
 
-- **1,997 site-scenes, 66 assessable (3.3%).** 1,916 were cloud, 15 had the site obscured. This is expected for the Niger Delta and is reported as it is.
-- **Hot spots:** 33 of the 66 assessable scenes. Active group 31 of 33 (94%, 95% interval 80% to 98%); gap group 2 of 33 (6%, interval 2% to 20%). These groups come from EOG's annual catalogue, not from FIRMS, so this is an interim consistency check and **not** the VIIRS validation you asked for. It shows the hot-spot test separates flaring sites from bare gravel pads. The two gap-group hot scenes (`s_3807` on 2025-03-07, `s_3865` on 2025-02-25) show flame-like pixels at sites the catalogue rates quiet. They are leads for review, not conclusions.
-- **Methane screen:** ran on 25 scenes, was too noisy to say anything on 11 more, and could not run on 41 for lack of two clean references. It flagged **5 PLUME_CANDIDATE scenes at two sites** (4 at `s_4036a`, 1 at `s_3865`). The `s_4036a` flags are against the same few reference scenes and repeat across the year, which is what a surface feature in the reference would also produce. Treat all five as unvalidated and as most likely artifacts until an expert looks at them. No scene images have been reviewed by a person.
-- **VIIRS timeline, dark candidates, VIIRS vs Sentinel-2 agreement:** pending, see Status.
+### Final class counts
+
+| Class | Sites (highest-priority class per site, 17 total) | Site-scenes (1,997) | Site-months of 2025 (204, VIIRS only) |
+|---|---|---|---|
+| BURNING | 12 | 1,398 | 144 |
+| DARK_CANDIDATE | 1 | 81 | 10 |
+| PLUME_CANDIDATE | 2 | 5 | 0 |
+| NOT_ASSESSABLE | 0 | 493 | 10 |
+| NO_FLAG (neutral) | 2 | 20 | 40 |
+
+How to read the scene column: of the 1,398 BURNING scenes, **33 are Sentinel-2 hot spots** and 1,365 inherit BURNING because VIIRS saw heat at that site in that month, whatever the scene looked like. Of the 81 DARK_CANDIDATE scenes, 6 have a clear Sentinel-2 scene with no hot spot and 75 rest on the VIIRS gap alone. All 493 NOT_ASSESSABLE scenes are cloud (490) or an obscured site (3). Only 66 of 1,997 scenes (3.3%) were assessable.
+
+### VIIRS night heat (FIRMS, 2023 to 2025)
+
+- **Active group:** all 12 sites had heat in 12 of 12 months of 2025 (137 to 238 detection nights).
+- **`s_3807` is the one DARK_CANDIDATE.** It had 12 to 21 detection nights a month through May 2024, about 4 a month to Aug 2024, then none. The gap counts from Nov 2024 (Jul to Oct 2024 were regionally unusable), covers 12 flagged months, and heat has not returned. **Conflicting evidence:** one Sentinel-2 scene (2025-03-07, hot-spot z = 48, B12/B11 = 1.13) shows a flame-like pixel 70 m from the site during the gap. It could be a brief flare below VIIRS sensitivity or something else at the pad. It needs a human look, and the site may simply be shut in.
+- **The other four "gap" sites cannot be tested with FIRMS.** The catalogue calls them persistent in earlier years, but FIRMS 375 m recorded at most 2 detection nights per site in all of 2023 to 2025. EOG's 1.6 µm method sees small flares that FIRMS 375 m does not, so no FIRMS persistence baseline exists and no dark label is possible. They are `s_3865`, `s_3777`, `s_3781`, `s_4036a`.
+- **Data gaps:** SNPP returned an empty file for 2024-05-30 to 06-03 (kept as no data, not as zero heat); NOAA-21 starts in 2023; 11 months across 2023 to 2025 were regionally unusable (in 2025: July and September).
+
+### Sentinel-2 methane screen
+
+It ran on 25 scenes, was too noisy to say anything on 11 more, and could not run on 41 for lack of two clean references. It flagged **5 PLUME_CANDIDATE scenes at two sites** (4 at `s_4036a`, 1 at `s_3865`). The `s_4036a` flags are against the same few reference scenes and repeat across the year, which is what a surface feature in the references would also produce. Treat all five as unvalidated and most likely artifacts until an expert looks at them. No scene images have been reviewed by a person.
+
+### Validation: does the Sentinel-2 hot spot agree with VIIRS?
+
+Reference = a VIIRS detection night within 1 day of the Sentinel-2 date, on the 66 assessable scenes.
+
+| | VIIRS heat within 1 day | No VIIRS heat within 1 day |
+|---|---|---|
+| Sentinel-2 hot spot | 28 | 5 |
+| Sentinel-2 no hot spot | 3 | 30 |
+
+- **Hit rate when VIIRS sees heat: 28 of 31 = 90.3%** (95% interval 75% to 97%). At the active sites alone: 28 of 30 = 93.3%.
+- **Hot spot without VIIRS heat: 5 of 35 = 14.3%** (interval 6% to 29%). Three of the five are at sites VIIRS sees all year, so the likely cause is a cloudy night before or after, a VIIRS miss rather than a Sentinel-2 false alarm. The other two are the `s_3807` (2025-03-07) and `s_3865` (2025-02-25) hot scenes.
+- **Overall agreement: 58 of 66 = 87.9%.**
+- Small sample from 17 sites and one year. These numbers say the hot-spot test is consistent with VIIRS here. They do not say it generalises.
 
 ## Limitations
 
-- **Cloud.** 97% of scenes are unusable. Most site-dates are NOT_ASSESSABLE, and a single clear scene is weak evidence.
+- **Cloud.** 97% of Sentinel-2 scenes are unusable. Most site-dates are NOT_ASSESSABLE, and a single clear scene is weak evidence.
 - **Swamp and wet surfaces.** Water, mangrove and dark wet ground reflect little SWIR light. The onshore test is coarse and a few sites sit near creeks.
 - **Sentinel-2 sees only large plumes.** The cited work reports detection down to about 3 t/h over favourable surfaces. Absence of a plume says nothing about smaller releases.
 - **A dark site may be legitimately shut in,** under maintenance, or decommissioned. A gap is a reason to look, not a conclusion. VIIRS 375 m also misses small flares, so a flare can look dark simply because it is small.
@@ -90,7 +125,7 @@ Year used: **2025** (Sentinel-2 coverage is complete; the FIRMS 2025 coverage ch
 pip install -r requirements.txt
 cp .env.example .env            # add your free FIRMS_MAP_KEY (https://firms.modaps.eosdis.nasa.gov/api/map_key/)
 python scripts/select_sites.py  # site list (already committed in data/sites.csv)
-python -m dfh.viirs             # FIRMS night heat, persistence, gaps
+python -m dfh.viirs             # FIRMS night heat, persistence, gaps (FIRMS allows 5000 transactions per 10 min; the run waits out the limit and caches chunks in data/raw/firms)
 python -m dfh.s2run             # Sentinel-2 scenes (about 12 min)
 python -m dfh.build             # data/processed/sites_results.json and .csv, copied to docs/data/
 python -m dfh.validate          # VIIRS vs Sentinel-2 agreement

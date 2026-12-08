@@ -78,7 +78,7 @@ def _get(url: str, tries: int = 5) -> str:
             if r.status_code == 200:
                 return r.text
             last = f"HTTP {r.status_code}: {r.text[:120]!r}"
-            if r.status_code == 400 and "transaction limit" in r.text.lower() and quota_waits < 20:
+            if r.status_code in (400, 403, 429) and "transaction limit" in r.text.lower() and quota_waits < 30:
                 quota_waits += 1
                 time.sleep(60)
                 continue            # quota wait does not use up a normal retry
@@ -156,7 +156,11 @@ def fetch_all(key, bbox_swne, start: date, end: date, workers: int = 2):
     with ThreadPoolExecutor(workers) as ex:
         parts = list(ex.map(lambda j: fetch_chunk(key, bbox_swne, *j), jobs))
     parts = [p.assign(product=j[0]) for p, j in zip(parts, jobs)]
-    dets = pd.concat(parts, ignore_index=True)
+    empty = [j for p_, j in zip(parts, jobs) if p_.empty]       # header-only chunks: real no-data periods
+    dets = pd.concat([p_ for p_ in parts if not p_.empty], ignore_index=True)
+    for c in ("latitude", "longitude"):
+        dets[c] = pd.to_numeric(dets[c], errors="raise")        # malformed values raise, never dropped
+    dets.attrs["empty_chunks"] = [(j[0], j[1].isoformat(), j[2]) for j in empty]
     dets["sensor"] = dets["product"].str.replace(r"_(SP|NRT)$", "", regex=True)
     return dets, unavailable, avail
 
@@ -178,6 +182,9 @@ def main():
     ctrl = pd.read_csv(ROOT / "data" / "control_sites.csv")
     dets, unavailable, avail = fetch_all(key, cfg.study.bbox, start, end)
     cov = coverage_report(dets, start, end)
+    if dets.attrs.get("empty_chunks"):
+        print("NOTE: FIRMS returned no rows at all for these chunks (kept as no-data, not zero-heat):",
+              dets.attrs["empty_chunks"])
     if unavailable:
         by = pd.DataFrame(unavailable, columns=["sensor", "start", "days"]).groupby("sensor").agg(
             first=("start", "min"), last=("start", "max"), chunks=("days", "size"))
@@ -219,6 +226,7 @@ def main():
     meta = {"accessed": date.today().isoformat(), "year": year, "n_control_sites": len(ctrl_ids),
             "products_used": sorted(dets["product"].unique().tolist()),
             "availability": {k: [str(r.min_date), str(r.max_date)] for k, r in avail.iterrows() if k.startswith("VIIRS")},
+            "empty_firms_chunks": dets.attrs.get("empty_chunks", []),
             "regional_assessable_months": {str(m): bool(b) for m, b in assess.items()},
             "config": {"viirs": vars(v)}}
     (out / "viirs_summary.json").write_text(json.dumps({"meta": meta, "sites": summaries}, indent=1))

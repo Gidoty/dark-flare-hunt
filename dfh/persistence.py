@@ -41,7 +41,7 @@ def site_timeline(nights: pd.Series, assessable: pd.Series, *, active_min_nights
                   window: int, min_active: int, gap_min: int) -> pd.DataFrame:
     """Per-month flags for one site.
 
-    persistent_before[m]: in the `window` months before m, >= min_active months were active.
+    persistent_before[m]: in the `window` latest assessable months before m, >= min_active were active.
     in_gap[m]: m belongs to a run of >= gap_min consecutive months that are all assessable and
                inactive, and the run was preceded by a persistent window.
     """
@@ -49,23 +49,36 @@ def site_timeline(nights: pd.Series, assessable: pd.Series, *, active_min_nights
     active = (nights >= active_min_nights).to_numpy()
     ok = assessable.reindex(idx).fillna(False).to_numpy()
     n = len(idx)
+    # Persistence window: the `window` most recent regionally assessable months before m.
+    # Months when most known flares were unseen (regional cloud or data gaps) say nothing about
+    # this site, so they are skipped here exactly as they are skipped in the gap logic.
     pers_before = np.zeros(n, bool)
     for i in range(n):
-        if i >= window:
-            pers_before[i] = active[i - window:i].sum() >= min_active
+        prev = [j for j in range(i - 1, -1, -1) if ok[j]][:window]
+        if len(prev) == window:
+            pers_before[i] = active[prev].sum() >= min_active
+    # A gap is *established* by a run of >= gap_min consecutive assessable inactive months that
+    # follows a persistent window. Once established it continues, month by month, until heat
+    # returns: later assessable inactive months stay in the gap even in runs shorter than gap_min,
+    # and regionally unassessable months are neutral (they neither extend nor end it).
     in_gap = np.zeros(n, bool)
-    run_start_persistent = False
+    established = False
     i = 0
     while i < n:
-        if ok[i] and not active[i]:
-            j = i
-            while j < n and ok[j] and not active[j]:
-                j += 1
-            if (j - i) >= gap_min and pers_before[i]:
-                in_gap[i:j] = True
-            i = j
-        else:
+        if not ok[i]:
             i += 1
+            continue
+        if active[i]:
+            established = False
+            i += 1
+            continue
+        j = i
+        while j < n and ok[j] and not active[j]:
+            j += 1
+        if established or ((j - i) >= gap_min and pers_before[i]):
+            in_gap[i:j] = True
+            established = True
+        i = j
     return pd.DataFrame(
         {"nights": nights.to_numpy(), "active": active, "region_assessable": ok,
          "persistent_before": pers_before, "in_gap": in_gap},
@@ -73,14 +86,12 @@ def site_timeline(nights: pd.Series, assessable: pd.Series, *, active_min_nights
 
 
 def summarize_gap(tl: pd.DataFrame) -> dict:
-    """First sustained gap in the timeline: start, length, and whether heat resumed afterwards."""
+    """First established gap: start, total months flagged, and whether heat resumed afterwards."""
     g = tl["in_gap"].to_numpy()
     if not g.any():
         return {"has_gap": False, "gap_start": None, "gap_months": 0, "gap_resolved": None}
     i = int(np.argmax(g))
-    j = i
-    while j < len(g) and g[j]:
-        j += 1
-    resolved = bool(tl["active"].to_numpy()[j:].any()) if j < len(g) else False
-    return {"has_gap": True, "gap_start": str(tl.index[i]), "gap_months": int(j - i),
+    last = int(len(g) - 1 - np.argmax(g[::-1]))
+    resolved = bool(tl["active"].to_numpy()[last + 1:].any())
+    return {"has_gap": True, "gap_start": str(tl.index[i]), "gap_months": int(g[i:].sum()),
             "gap_resolved": resolved}

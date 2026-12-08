@@ -75,6 +75,7 @@
         '<dt>Sustained gap</dt><dd>' + (v.has_gap ? 'from ' + esc(v.gap_start) + ', ' + v.gap_months + ' months' + (v.gap_resolved ? ', heat resumed later' : ', heat not seen again') : 'none found') + '</dd></dl>';
     }
     h += chart(site);
+    if (site.site_class === 'DARK_CANDIDATE' && s.s2_hot_scenes_in_viirs_gap > 0) h += '<p class="small" style="background:#fff4e5;border:1px solid #f3d3a4;border-radius:6px;padding:6px 8px"><b>Conflicting evidence:</b> ' + s.s2_hot_scenes_in_viirs_gap + ' Sentinel-2 scene(s) show a flame-like hot spot during the VIIRS gap. Review before drawing any conclusion.</p>';
     h += '<h3>Daytime check (Sentinel-2)</h3><dl class="kv"><dt>Scenes</dt><dd>' + s.s2_scenes + '</dd><dt>Assessable</dt><dd>' + s.s2_assessable + ' (' + (s.s2_scenes ? Math.round(100 * s.s2_assessable / s.s2_scenes) : 0) + '%)</dd>' +
       '<dt>SWIR hot spot</dt><dd>' + s.s2_hot_spot_scenes + (s.s2_hot_spot_scenes === 1 ? ' scene' : ' scenes') + '</dd><dt>Methane screen</dt><dd>' + s.s2_plume_candidate_scenes + ' plume candidates</dd></dl>';
     h += '<label class="chk"><input type="checkbox" id="onlyok" checked> Show assessable scenes only</label><div id="scene-list"></div>';

@@ -1,0 +1,296 @@
+{
+ "viirs_match_days": 1,
+ "all_sites": {
+  "assessable_scenes": 66,
+  "viirs_heat_and_s2_hot": 28,
+  "viirs_heat_and_s2_not_hot": 3,
+  "no_viirs_heat_and_s2_hot": 5,
+  "no_viirs_heat_and_s2_not_hot": 30,
+  "s2_hit_rate_when_viirs_heat": 0.903,
+  "s2_hit_rate_ci95": [
+   0.751,
+   0.967
+  ],
+  "s2_false_alarm_rate_when_no_viirs_heat": 0.143,
+  "s2_false_alarm_ci95": [
+   0.063,
+   0.294
+  ],
+  "overall_agreement": 0.879
+ },
+ "active_group": {
+  "assessable_scenes": 33,
+  "viirs_heat_and_s2_hot": 28,
+  "viirs_heat_and_s2_not_hot": 2,
+  "no_viirs_heat_and_s2_hot": 3,
+  "no_viirs_heat_and_s2_not_hot": 0,
+  "s2_hit_rate_when_viirs_heat": 0.933,
+  "s2_hit_rate_ci95": [
+   0.787,
+   0.982
+  ],
+  "s2_false_alarm_rate_when_no_viirs_heat": 1.0,
+  "s2_false_alarm_ci95": [
+   0.438,
+   1
+  ],
+  "overall_agreement": 0.848
+ },
+ "gap_group": {
+  "assessable_scenes": 33,
+  "viirs_heat_and_s2_hot": 0,
+  "viirs_heat_and_s2_not_hot": 1,
+  "no_viirs_heat_and_s2_hot": 2,
+  "no_viirs_heat_and_s2_not_hot": 30,
+  "s2_hit_rate_when_viirs_heat": 0.0,
+  "s2_hit_rate_ci95": [
+   0,
+   0.793
+  ],
+  "s2_false_alarm_rate_when_no_viirs_heat": 0.062,
+  "s2_false_alarm_ci95": [
+   0.017,
+   0.201
+  ],
+  "overall_agreement": 0.909
+ },
+ "per_site": {
+  "s_3683": {
+   "assessable_scenes": 2,
+   "viirs_heat_and_s2_hot": 2,
+   "viirs_heat_and_s2_not_hot": 0,
+   "no_viirs_heat_and_s2_hot": 0,
+   "no_viirs_heat_and_s2_not_hot": 0,
+   "s2_hit_rate_when_viirs_heat": 1.0,
+   "s2_hit_rate_ci95": [
+    0.342,
+    1
+   ],
+   "s2_false_alarm_rate_when_no_viirs_heat": null,
+   "s2_false_alarm_ci95": null,
+   "overall_agreement": 1.0
+  },
+  "s_3777": {
+   "assessable_scenes": 6,
+   "viirs_heat_and_s2_hot": 0,
+   "viirs_heat_and_s2_not_hot": 1,
+   "no_viirs_heat_and_s2_hot": 0,
+   "no_viirs_heat_and_s2_not_hot": 5,
+   "s2_hit_rate_when_viirs_heat": 0.0,
+   "s2_hit_rate_ci95": [
+    0,
+    0.793
+   ],
+   "s2_false_alarm_rate_when_no_viirs_heat": 0.0,
+   "s2_false_alarm_ci95": [
+    0,
+    0.434
+   ],
+   "overall_agreement": 0.833
+  },
+  "s_3807": {
+   "assessable_scenes": 8,
+   "viirs_heat_and_s2_hot": 0,
+   "viirs_heat_and_s2_not_hot": 0,
+   "no_viirs_heat_and_s2_hot": 1,
+   "no_viirs_heat_and_s2_not_hot": 7,
+   "s2_hit_rate_when_viirs_heat": null,
+   "s2_hit_rate_ci95": null,
+   "s2_false_alarm_rate_when_no_viirs_heat": 0.125,
+   "s2_false_alarm_ci95": [
+    0.022,
+    0.471
+   ],
+   "overall_agreement": 0.875
+  },
+  "s_3865": {
+   "assessable_scenes": 6,
+   "viirs_heat_and_s2_hot": 0,
+   "viirs_heat_and_s2_not_hot": 0,
+   "no_viirs_heat_and_s2_hot": 1,
+   "no_viirs_heat_and_s2_not_hot": 5,
+   "s2_hit_rate_when_viirs_heat": null,
+   "s2_hit_rate_ci95": null,
+   "s2_false_alarm_rate_when_no_viirs_heat": 0.167,
+   "s2_false_alarm_ci95": [
+    0.03,
+    0.564
+   ],
+   "overall_agreement": 0.833
+  },
+  "s_3874": {
+   "assessable_scenes": 2,
+   "viirs_heat_and_s2_hot": 1,
+   "viirs_heat_and_s2_not_hot": 0,
+   "no_viirs_heat_and_s2_hot": 1,
+   "no_viirs_heat_and_s2_not_hot": 0,
+   "s2_hit_rate_when_viirs_heat": 1.0,
+   "s2_hit_rate_ci95": [
+    0.207,
+    1
+   ],
+   "s2_false_alarm_rate_when_no_viirs_heat": 1.0,
+   "s2_false_alarm_ci95": [
+    0.207,
+    1
+   ],
+   "overall_agreement": 0.5
+  },
+  "s_3909": {
+   "assessable_scenes": 1,
+   "viirs_heat_and_s2_hot": 1,
+   "viirs_heat_and_s2_not_hot": 0,
+   "no_viirs_heat_and_s2_hot": 0,
+   "no_viirs_heat_and_s2_not_hot": 0,
+   "s2_hit_rate_when_viirs_heat": 1.0,
+   "s2_hit_rate_ci95": [
+    0.207,
+    1
+   ],
+   "s2_false_alarm_rate_when_no_viirs_heat": null,
+   "s2_false_alarm_ci95": null,
+   "overall_agreement": 1.0
+  },
+  "s_3914": {
+   "assessable_scenes": 3,
+   "viirs_heat_and_s2_hot": 2,
+   "viirs_heat_and_s2_not_hot": 0,
+   "no_viirs_heat_and_s2_hot": 1,
+   "no_viirs_heat_and_s2_not_hot": 0,
+   "s2_hit_rate_when_viirs_heat": 1.0,
+   "s2_hit_rate_ci95": [
+    0.342,
+    1
+   ],
+   "s2_false_alarm_rate_when_no_viirs_heat": 1.0,
+   "s2_false_alarm_ci95": [
+    0.207,
+    1
+   ],
+   "overall_agreement": 0.667
+  },
+  "s_3939": {
+   "assessable_scenes": 4,
+   "viirs_heat_and_s2_hot": 2,
+   "viirs_heat_and_s2_not_hot": 1,
+   "no_viirs_heat_and_s2_hot": 1,
+   "no_viirs_heat_and_s2_not_hot": 0,
+   "s2_hit_rate_when_viirs_heat": 0.667,
+   "s2_hit_rate_ci95": [
+    0.208,
+    0.939
+   ],
+   "s2_false_alarm_rate_when_no_viirs_heat": 1.0,
+   "s2_false_alarm_ci95": [
+    0.207,
+    1
+   ],
+   "overall_agreement": 0.5
+  },
+  "s_3941": {
+   "assessable_scenes": 1,
+   "viirs_heat_and_s2_hot": 1,
+   "viirs_heat_and_s2_not_hot": 0,
+   "no_viirs_heat_and_s2_hot": 0,
+   "no_viirs_heat_and_s2_not_hot": 0,
+   "s2_hit_rate_when_viirs_heat": 1.0,
+   "s2_hit_rate_ci95": [
+    0.207,
+    1
+   ],
+   "s2_false_alarm_rate_when_no_viirs_heat": null,
+   "s2_false_alarm_ci95": null,
+   "overall_agreement": 1.0
+  },
+  "s_3943a": {
+   "assessable_scenes": 1,
+   "viirs_heat_and_s2_hot": 0,
+   "viirs_heat_and_s2_not_hot": 1,
+   "no_viirs_heat_and_s2_hot": 0,
+   "no_viirs_heat_and_s2_not_hot": 0,
+   "s2_hit_rate_when_viirs_heat": 0.0,
+   "s2_hit_rate_ci95": [
+    0,
+    0.793
+   ],
+   "s2_false_alarm_rate_when_no_viirs_heat": null,
+   "s2_false_alarm_ci95": null,
+   "overall_agreement": 0.0
+  },
+  "s_3971": {
+   "assessable_scenes": 3,
+   "viirs_heat_and_s2_hot": 3,
+   "viirs_heat_and_s2_not_hot": 0,
+   "no_viirs_heat_and_s2_hot": 0,
+   "no_viirs_heat_and_s2_not_hot": 0,
+   "s2_hit_rate_when_viirs_heat": 1.0,
+   "s2_hit_rate_ci95": [
+    0.438,
+    1
+   ],
+   "s2_false_alarm_rate_when_no_viirs_heat": null,
+   "s2_false_alarm_ci95": null,
+   "overall_agreement": 1.0
+  },
+  "s_3978": {
+   "assessable_scenes": 8,
+   "viirs_heat_and_s2_hot": 8,
+   "viirs_heat_and_s2_not_hot": 0,
+   "no_viirs_heat_and_s2_hot": 0,
+   "no_viirs_heat_and_s2_not_hot": 0,
+   "s2_hit_rate_when_viirs_heat": 1.0,
+   "s2_hit_rate_ci95": [
+    0.676,
+    1
+   ],
+   "s2_false_alarm_rate_when_no_viirs_heat": null,
+   "s2_false_alarm_ci95": null,
+   "overall_agreement": 1.0
+  },
+  "s_3986": {
+   "assessable_scenes": 6,
+   "viirs_heat_and_s2_hot": 6,
+   "viirs_heat_and_s2_not_hot": 0,
+   "no_viirs_heat_and_s2_hot": 0,
+   "no_viirs_heat_and_s2_not_hot": 0,
+   "s2_hit_rate_when_viirs_heat": 1.0,
+   "s2_hit_rate_ci95": [
+    0.61,
+    1.0
+   ],
+   "s2_false_alarm_rate_when_no_viirs_heat": null,
+   "s2_false_alarm_ci95": null,
+   "overall_agreement": 1.0
+  },
+  "s_3991": {
+   "assessable_scenes": 2,
+   "viirs_heat_and_s2_hot": 2,
+   "viirs_heat_and_s2_not_hot": 0,
+   "no_viirs_heat_and_s2_hot": 0,
+   "no_viirs_heat_and_s2_not_hot": 0,
+   "s2_hit_rate_when_viirs_heat": 1.0,
+   "s2_hit_rate_ci95": [
+    0.342,
+    1
+   ],
+   "s2_false_alarm_rate_when_no_viirs_heat": null,
+   "s2_false_alarm_ci95": null,
+   "overall_agreement": 1.0
+  },
+  "s_4036a": {
+   "assessable_scenes": 13,
+   "viirs_heat_and_s2_hot": 0,
+   "viirs_heat_and_s2_not_hot": 0,
+   "no_viirs_heat_and_s2_hot": 0,
+   "no_viirs_heat_and_s2_not_hot": 13,
+   "s2_hit_rate_when_viirs_heat": null,
+   "s2_hit_rate_ci95": null,
+   "s2_false_alarm_rate_when_no_viirs_heat": 0.0,
+   "s2_false_alarm_ci95": [
+    0,
+    0.228
+   ],
+   "overall_agreement": 1.0
+  }
+ }
+}

@@ -58,3 +58,34 @@ def test_region_assessable_share():
     ctrl = pd.DataFrame({"a": [5, 0], "b": [4, 0], "c": [3, 5]}, index=idx)
     r = region_assessable(ctrl, active_min_nights=2, min_share=0.5)
     assert r.tolist() == [True, False]
+
+
+def test_regional_outage_months_do_not_break_persistence_window():
+    # Pattern seen in real FIRMS data: busy, tapering to low activity, an outage period when most
+    # flares are unseen regionally, then sustained zero. The outage must not count against persistence.
+    nights = series([16, 21, 16, 12, 12, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0])
+    ok = series([True] * 5 + [True, False, False, False, False, True, True, True, True, True, True])
+    tl = site_timeline(nights, ok, **KW)
+    assert tl["in_gap"].iloc[10:].all() and not tl["in_gap"].iloc[:10].any()
+
+
+def test_non_persistent_site_still_not_dark_with_outages():
+    nights = series([0] * 14)
+    ok = series([True] * 5 + [False] * 3 + [True] * 6)
+    assert not site_timeline(nights, ok, **KW)["in_gap"].any()
+
+
+def test_established_gap_continues_across_outage_until_heat_returns():
+    nights = series([16, 21, 16, 12, 12, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+    ok = series([True] * 11 + [False] + [True] + [False] + [True, True])
+    tl = site_timeline(nights, ok, **KW)
+    # later short runs (months 12, 14-15) stay in the gap because it was established earlier
+    assert tl["in_gap"].iloc[7:11].all() and tl["in_gap"].iloc[12] and tl["in_gap"].iloc[14:].all()
+    assert not tl["in_gap"].iloc[11] and not tl["in_gap"].iloc[13]       # outage months neutral
+
+
+def test_gap_ends_when_heat_returns_and_short_later_quiet_is_not_a_gap():
+    nights = series([8] * 7 + [0, 0, 0, 0] + [9, 9] + [0, 0] + [8] * 3)
+    tl = site_timeline(nights, series([True] * 18), **KW)
+    assert tl["in_gap"].iloc[7:11].all()
+    assert not tl["in_gap"].iloc[11:13].any() and not tl["in_gap"].iloc[13:15].any()

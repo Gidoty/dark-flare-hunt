@@ -36,7 +36,7 @@ an account.
 | Documentation | https://firms.modaps.eosdis.nasa.gov/api/area/ and https://firms.modaps.eosdis.nasa.gov/api/data_availability/ |
 | Sources queried | `VIIRS_SNPP_SP`, `VIIRS_NOAA20_SP`, `VIIRS_NOAA21_SP` (standard processing), falling back to the `_NRT` product only for dates SP does not yet cover. Which product served each date is recorded in `data/processed/viirs_summary.json`. |
 | Access | Free `MAP_KEY` (requested by the user, read from a gitignored `.env` file or the `FIRMS_MAP_KEY` environment variable, never committed). Limit: 5000 transactions per 10 minutes. |
-| Accessed | **Not yet retrieved at the time of this commit.** This line is replaced by the real access date when `python -m dfh.viirs` has run. |
+| Accessed | 2026-12-08 (2023-01-01 to 2025-12-31, bounding box 4.0 to 6.8 N, 4.8 to 8.6 E). Products served: `VIIRS_SNPP_SP`, `VIIRS_NOAA20_SP`, `VIIRS_NOAA21_SP`; no NRT product was needed. NOAA-21 SP has no data before about March 2023, and SNPP SP returned an empty file for 2024-05-30 to 06-03. Raw responses are cached in `data/raw/firms/` (gitignored, about 33 MB). |
 | Licence | NASA EOSDIS open data policy: the FIRMS product pages state the data are openly shared without restriction, with acknowledgement. See the product page https://www.earthdata.nasa.gov/data/instruments/viirs/near-real-time-data/viirs-i-band-375-m-active-fire-data and the EOSDIS Data Use and Citation Guidance linked from it. (That page could not be fetched from the build environment; re-check the wording before relying on it.) |
 | Used for | Night-time (`daynight == N`) detections within a configurable radius of each site, counted as distinct detection nights per month. |
 

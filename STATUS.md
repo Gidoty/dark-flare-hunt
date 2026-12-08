@@ -1,51 +1,48 @@
 # Status
 
-Last updated: 2026-12-08. Maintained by hand at every push. All numbers come from files in `data/processed/`.
-
-## Blocker (stage stopped, nothing faked)
-
-**Stage 2, VIIRS persistence, did not run.** `python -m dfh.viirs` stopped with:
-
-> STOP (FIRMS): FIRMS_MAP_KEY not found.
-
-The key was not available to the build session. It runs in a cloud container, so it cannot read a key pasted into a local terminal, and the environment variable set in the environment settings only reaches *new* sessions. No VIIRS file exists and no VIIRS value has been substituted. A `.env` placeholder with an empty `FIRMS_MAP_KEY=` exists locally and is gitignored (verified with `git check-ignore`; not tracked, not staged).
+Last updated: 2026-12-08. All numbers come from files in `data/processed/` (built by `python -m dfh.build`).
 
 ## Stages
 
 | # | Stage | State |
 |---|---|---|
-| 1 | Site list (17 onshore sites, EOG MYC25Q4) | Done, reproduced 2026-12-08, same 17 sites |
-| 2 | VIIRS persistence (FIRMS) | **BLOCKED: no key** |
-| 3 | Sentinel-2 hot spot | Done earlier on real 2025 scenes (1,997 site-scenes) |
-| 4 | Detectability | Done earlier |
-| 5 | Methane screen | Done earlier (unvalidated, see issues) |
-| 6 | Results files | Partial build only (`--s2-only`), VIIRS fields empty |
-| 7 | Web map | Built, shows a "partial build" banner |
-| 8 | VIIRS vs Sentinel-2 validation | Pending on stage 2 |
-| 9 | GitHub Pages from `docs/` on `main` | See Pages section |
+| 1 | Site list (17 onshore sites, EOG MYC25Q4) | Done |
+| 2 | VIIRS persistence (NASA FIRMS, 2023 to 2025, 3 satellites) | Done, real data |
+| 3 | Sentinel-2 hot spot | Done, real 2025 scenes (1,997 site-scenes) |
+| 4 | Detectability | Done |
+| 5 | Methane screen | Done (unvalidated) |
+| 6 | Results files (`sites_results.json`, `.csv`) | Done, VIIRS included |
+| 7 | Web map (`docs/`) | Done, "partial build" banner removed because VIIRS ran |
+| 8 | VIIRS vs Sentinel-2 validation | Done: hit rate 28/31 (90.3%), hot spot without VIIRS heat 5/35 (14.3%), agreement 58/66 (87.9%) |
+| 9 | GitHub Pages from `docs/` on `main` | **Pending: GitHub API call refused from the build container, enable by hand** |
 
-## Real result counts per class (Sentinel-2 only, VIIRS not run)
+Pending: nothing else in the pipeline. Open items are under Known issues.
 
-| Class | Sites (highest-priority class per site) | Site-scenes |
-|---|---|---|
-| BURNING | 11 | 33 |
-| DARK_CANDIDATE | 0 (cannot be assigned without VIIRS) | 0 |
-| PLUME_CANDIDATE | 2 | 5 |
-| NOT_ASSESSABLE | 2 | 1,931 |
-| NO_FLAG (neutral) | 2 | 28 |
-| **Total** | **17** | **1,997** |
+## Real result counts per class
 
-BURNING here means a Sentinel-2 SWIR hot spot only. Of 1,997 scenes, 66 (3.3%) were assessable. These counts will change when VIIRS data is added.
+| Class | Sites (17) | Site-scenes (1,997) | Site-months 2025 (204) |
+|---|---|---|---|
+| BURNING | 12 | 1,398 (33 S2 hot spots, 1,365 from VIIRS heat in the month) | 144 |
+| DARK_CANDIDATE | 1 (`s_3807`) | 81 (6 with a clear S2 scene, 75 VIIRS gap only) | 10 |
+| PLUME_CANDIDATE | 2 (`s_4036a`, `s_3865`) | 5 | 0 |
+| NOT_ASSESSABLE | 0 | 493 (490 cloud, 3 site obscured) | 10 |
+| NO_FLAG (neutral) | 2 (`s_3777`, `s_3781`) | 20 | 40 |
+
+Only 66 of 1,997 scenes (3.3%) were assessable.
 
 ## Known issues
 
-- DARK_CANDIDATE needs VIIRS. Until stage 2 runs there are zero, and that zero means "not computed", not "none found".
-- The 5 PLUME_CANDIDATE scenes (4 at `s_4036a`, 1 at `s_3865`) are unvalidated. The `s_4036a` flags repeat against the same reference scenes, so a surface feature in the references is a likely cause.
-- All thresholds are heuristic defaults (`config.toml`) with no ground truth.
-- Site list licence is CC BY-NC 4.0 (non-commercial).
-- GitHub Pages could not be enabled through the API from the build container (the proxy refused the call).
+- **Conflicting evidence at the one dark candidate.** `s_3807` has a VIIRS gap since Nov 2024 but a Sentinel-2 flame-like hot spot on 2025-03-07. Needs expert review.
+- **Four of five catalogue "gap" sites cannot be tested.** FIRMS 375 m saw at most 2 detection nights per site over 2023 to 2025, so no persistence baseline exists (`s_3865`, `s_3777`, `s_3781`, `s_4036a`).
+- **Rule changes after the first real run.** The persistence logic was corrected twice after the first VIIRS run found no dark candidate (see README, "Changes made after looking at data"). The single DARK_CANDIDATE exists because of that fix.
+- **Methane screen is unvalidated.** All 5 PLUME_CANDIDATE scenes are probably surface artifacts; the 4 at `s_4036a` repeat against the same references.
+- **Data gaps:** SNPP empty file 2024-05-30 to 06-03; NOAA-21 starts 2023; 11 regionally unusable months in 2023 to 2025 (2025: July, September).
+- **Small sample:** 17 sites, one year. Thresholds are heuristic defaults.
+- **Licence:** site list is CC BY-NC 4.0 (non-commercial).
+- **FIRMS quota:** 5000 transactions per 10 minutes; the fetcher waits and resumes from its cache.
 
 ## Next step
 
-1. Get the key into a session: add `FIRMS_MAP_KEY` as an environment variable in the `dark-flare-hunt` environment settings, then start a **new** session, or run locally with `FIRMS_MAP_KEY` in a local `.env`.
-2. Run `python -m dfh.viirs && python -m dfh.build && python -m dfh.validate`, run the tests, update this file and the README results, and push.
+1. Enable GitHub Pages: Settings, Pages, Source "Deploy from a branch", branch `main`, folder `/docs`.
+2. Have a person look at the `s_3807` scenes (links in the map panel) and the 5 plume candidates.
+3. Scale up per the README funding section.

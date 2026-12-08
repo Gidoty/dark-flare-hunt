@@ -112,6 +112,7 @@ def main(s2_only: bool = False):
                 "s2_scenes": int(len(tgt)), "s2_assessable": int(tgt.assessable.sum()),
                 "s2_hot_spot_scenes": int((tgt.get("hot") == True).sum()),  # noqa: E712
                 "s2_plume_candidate_scenes": int((tgt.get("plume") == True).sum()),  # noqa: E712
+                "s2_hot_scenes_in_viirs_gap": int(sum(1 for x in scenes if x.get("hot") is True and x.get("viirs_in_gap") is True)),
                 "viirs": vsum, "eog_months_detected_2024": int(s.months_det_2024),
                 "eog_months_detected_2025": int(s.months_det_2025)},
             "viirs_timeline": timeline, "viirs_months_year": months, "scenes": scenes})

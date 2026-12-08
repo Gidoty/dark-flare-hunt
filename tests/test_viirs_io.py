@@ -61,3 +61,15 @@ def test_error_text_never_contains_the_key():
     from dfh.viirs import _scrub
     msg = "HTTPSConnectionPool: Max retries with url: /api/area/csv/SECRETKEY123/VIIRS_SNPP_SP/1,2,3,4/5/2025-01-01"
     assert "SECRETKEY123" not in _scrub(msg) and "csv/***/" in _scrub(msg)
+
+
+def test_quota_error_is_waited_out_on_400_and_403(monkeypatch):
+    import dfh.viirs as v
+
+    class R:
+        def __init__(self, code, text): self.status_code, self.text = code, text
+
+    seq = [R(403, "Exceeding allowed transaction limit."), R(400, "Exceeding allowed transaction limit."), R(200, "latitude,x\n")]
+    monkeypatch.setattr(v.requests, "get", lambda *a, **k: seq.pop(0))
+    monkeypatch.setattr(v.time, "sleep", lambda s: None)
+    assert v._get("https://x/api/area/csv/KEY/a").startswith("latitude")
