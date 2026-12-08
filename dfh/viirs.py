@@ -68,18 +68,26 @@ def _scrub(text: str) -> str:
 
 
 def _get(url: str, tries: int = 5) -> str:
-    last = None
-    for i in range(tries):
+    """GET with retries. A FIRMS quota error (5000 transactions per 10 minutes) is waited out for
+    up to ~20 minutes; any other persistent failure raises, so gaps are never silently skipped."""
+    last, quota_waits = None, 0
+    i = 0
+    while i < tries:
         try:
             r = requests.get(url, timeout=120)
             if r.status_code == 200:
                 return r.text
             last = f"HTTP {r.status_code}: {r.text[:120]!r}"
+            if r.status_code == 400 and "transaction limit" in r.text.lower() and quota_waits < 20:
+                quota_waits += 1
+                time.sleep(60)
+                continue            # quota wait does not use up a normal retry
             if r.status_code in (400, 401, 403):
                 break  # not retryable
         except requests.RequestException as e:
             last = repr(e)
         time.sleep(2 ** i)
+        i += 1
     raise FirmsError(f"FIRMS request failed after retries ({_scrub(str(last))})")
 
 
@@ -140,7 +148,7 @@ def fetch_chunk(key, bbox_swne, product, d, days) -> pd.DataFrame:
     return df
 
 
-def fetch_all(key, bbox_swne, start: date, end: date, workers: int = 4):
+def fetch_all(key, bbox_swne, start: date, end: date, workers: int = 2):
     avail = availability(key)
     jobs, unavailable = plan_requests(avail, start, end)
     if not jobs:
