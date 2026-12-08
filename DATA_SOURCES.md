@@ -40,7 +40,7 @@ an account.
 | Licence | NASA EOSDIS open data policy: the FIRMS product pages state the data are openly shared without restriction, with acknowledgement. See the product page https://www.earthdata.nasa.gov/data/instruments/viirs/near-real-time-data/viirs-i-band-375-m-active-fire-data and the EOSDIS Data Use and Citation Guidance linked from it. (That page could not be fetched from the build environment; re-check the wording before relying on it.) |
 | Used for | Night-time (`daynight == N`) detections within a configurable radius of each site, counted as distinct detection nights per month. |
 
-Algorithm reference for the product (title, journal and volume confirmed by a literature search; page range not independently checked): Schroeder, W. et al. (2014), the new VIIRS 375 m active fire detection data product, *Remote Sensing of Environment*, vol. 143.
+Algorithm reference for the product (title, first author, year and journal confirmed by a literature search; volume, pages and DOI not checked, so they are not given): Schroeder, W. et al. (2014), The new VIIRS 375 m active fire detection data product: algorithm description and initial assessment, *Remote Sensing of Environment*.
 
 ## 3. Daytime imagery: Sentinel-2 L2A via Microsoft Planetary Computer
 
