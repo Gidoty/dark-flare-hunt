@@ -1,0 +1,31 @@
+{
+ "accessed": "2026-12-08",
+ "year": 2025,
+ "n_rows": 1997,
+ "n_read_errors": 0,
+ "config": {
+  "s2": {
+   "window_px": 75,
+   "site_radius_m": 200,
+   "bg_inner_m": 500,
+   "bg_outer_m": 1400,
+   "max_cloud_fraction": 0.2,
+   "max_water_fraction": 0.5,
+   "min_site_valid": 0.8,
+   "min_swir_reflectance": 0.05,
+   "hot_z": 5.0,
+   "hot_min_delta": 0.03,
+   "hot_ratio": 1.0,
+   "hot_saturation_b12": 1.0,
+   "plume_z": 4.0,
+   "plume_min_delta": 0.015,
+   "plume_max_delta": 0.25,
+   "plume_max_b11_ratio": 0.5,
+   "plume_min_pixels": 12,
+   "ref_lookback_years": 1,
+   "n_references": 3,
+   "ref_agree": 2,
+   "viirs_match_days": 1
+  }
+ }
+}

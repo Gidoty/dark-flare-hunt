@@ -76,7 +76,7 @@
     }
     h += chart(site);
     h += '<h3>Daytime check (Sentinel-2)</h3><dl class="kv"><dt>Scenes</dt><dd>' + s.s2_scenes + '</dd><dt>Assessable</dt><dd>' + s.s2_assessable + ' (' + (s.s2_scenes ? Math.round(100 * s.s2_assessable / s.s2_scenes) : 0) + '%)</dd>' +
-      '<dt>SWIR hot spot</dt><dd>' + s.s2_hot_spot_scenes + ' scenes</dd><dt>Methane screen</dt><dd>' + s.s2_plume_candidate_scenes + ' plume candidates</dd></dl>';
+      '<dt>SWIR hot spot</dt><dd>' + s.s2_hot_spot_scenes + (s.s2_hot_spot_scenes === 1 ? ' scene' : ' scenes') + '</dd><dt>Methane screen</dt><dd>' + s.s2_plume_candidate_scenes + ' plume candidates</dd></dl>';
     h += '<label class="chk"><input type="checkbox" id="onlyok" checked> Show assessable scenes only</label><div id="scene-list"></div>';
     h += '<p class="foot">Candidates for review only. A single scene is weak evidence.</p>';
     panelBody.innerHTML = h;
@@ -87,7 +87,7 @@
       if (!rows.length) { el('scene-list').innerHTML = '<p class="small muted">' + (only ? 'No assessable Sentinel-2 scenes in ' + esc(data.meta.year) + ' (cloud, water or low reflectance).' : 'No scenes.') + '</p>'; return; }
       var t = '<table class="scenes"><tr><th>Date</th><th>Class</th><th>Detail</th><th>Scene</th></tr>';
       rows.forEach(function (r) {
-        var det = r.assessable ? ('hot z=' + (r.hot_z12 == null ? '-' : r.hot_z12) + (r.plume_screen_run ? ', refs agree ' + r.plume_refs_agree : ', plume screen not run')) : esc(r.reason || 'not assessable') + ', cloud ' + Math.round(100 * (r.cloud_fraction || 0)) + '%';
+        var det = r.assessable ? ((r.hot ? 'SWIR hot spot' : 'no SWIR hot spot') + ' (z=' + (r.hot_z12 == null ? '-' : r.hot_z12) + '); ' + (r.plume_screen_run ? 'methane screen: ' + r.plume_refs_agree + ' of ' + r.plume_refs_used + ' references agree' : 'methane screen not run (too few clean references or too noisy)')) : esc(r.reason || 'not assessable') + ', cloud ' + Math.round(100 * (r.cloud_fraction || 0)) + '%';
         t += '<tr><td>' + esc(r.date) + '</td><td><span class="chip" style="background:' + COLORS[r.class] + '"></span>' + esc(LABELS[r.class][0]) + '</td><td>' + det + '</td><td><a href="' + esc(r.source_link) + '" target="_blank" rel="noopener" title="' + esc(r.scene_id) + '">STAC</a></td></tr>';
       });
       el('scene-list').innerHTML = t + '</table>';
