@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark Flare Hunt: Niger Delta flare sites checked against open satellite data</title>
+<meta name="description" content="Prototype map of known Niger Delta gas flare sites labelled from open VIIRS and Sentinel-2 data. Every label is a candidate for expert review.">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><strong>Dark Flare Hunt</strong><span class="tag">prototype</span></div>
+  <p class="top-note">Every label is a <em>candidate for review</em>, not a finding about anyone.</p>
+</header>
+<div id="banner" class="banner" hidden></div>
+<main class="layout">
+  <div id="map" role="application" aria-label="Map of flare sites"></div>
+  <aside id="panel" class="panel" aria-live="polite">
+    <button id="sheet-toggle" class="sheet-toggle" aria-expanded="true" aria-controls="panel-body">Details</button>
+    <div id="panel-body" class="panel-body"></div>
+  </aside>
+</main>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

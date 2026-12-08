@@ -27,10 +27,12 @@ min_swir_reflectance = 0.05 # NOT_ASSESSABLE if mean background B12 surface refl
 hot_z = 5.0                 # hot spot: B12 robust z-score vs background >=
 hot_min_delta = 0.03        # ...and B12 excess over background (reflectance units) >=
 hot_ratio = 1.0             # ...and absolute B12/B11 at the hot pixel >= this (flame emits more in B12 than surfaces reflect)
+hot_saturation_b12 = 1.0     # ...or B12 apparent reflectance >= this (flame saturates both bands; land never does)
 plume_z = 4.0               # methane screen: robust z (negative) of the B12 change >=
 plume_min_delta = 0.015     # ...and fractional B12 drop >= this
 plume_max_b11_ratio = 0.5   # ...and B11 drop <= this x the B12 drop (otherwise it is a surface change)
 plume_min_pixels = 12       # ...over at least this many connected pixels (~0.5 ha at 20 m)
+ref_lookback_years = 1      # reference scenes may come from this many years before the study year
 n_references = 3            # clean reference scenes per site
 ref_agree = 2               # plume must show against at least this many references
 viirs_match_days = 1        # +/- days for S2 vs VIIRS agreement in validation

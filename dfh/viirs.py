@@ -196,6 +196,11 @@ def main():
             "nights_year": int(tl[tl.index.year == year]["nights"].sum())}
     out = ROOT / "data" / "processed"
     out.mkdir(parents=True, exist_ok=True)
+    # one row per site and detection night (used for the S2 vs VIIRS validation)
+    m = matched[matched.site_id.isin(sites.site_id)]
+    nn = (m.groupby(["site_id", "acq_date"]).agg(sensors=("sensor", lambda x: ";".join(sorted(set(x)))),
+                                                n_detections=("sensor", "size")).reset_index())
+    nn.to_csv(out / "viirs_site_nights.csv", index=False)
     pd.concat(rows).to_csv(out / "viirs_monthly.csv", index=False)
     meta = {"accessed": date.today().isoformat(), "year": year, "n_control_sites": len(ctrl_ids),
             "products_used": sorted(dets["product"].unique().tolist()),

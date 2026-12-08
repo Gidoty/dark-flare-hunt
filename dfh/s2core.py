@@ -40,6 +40,8 @@ def detectability(scl, b12, dist, cfg):
 
     Returns metrics plus `assessable` and a `reason` ('' if assessable).
     Fractions are over pixels within bg_outer_m of the site.
+    If b12 is None only the SCL-based checks run (cheap pre-screen before downloading SWIR);
+    `assessable` is then provisional and the low-reflectance check is skipped.
     """
     roi = dist <= cfg.bg_outer_m
     n = max(int(roi.sum()), 1)
@@ -49,7 +51,7 @@ def detectability(scl, b12, dist, cfg):
     site = dist <= cfg.site_radius_m
     site_valid = ~np.isin(scl, SCL_BAD_FOR_SWIR)
     bg = (dist >= cfg.bg_inner_m) & roi & ~np.isin(scl, SCL_BAD_FOR_SWIR)
-    mean_b12 = float(np.nanmean(b12[bg])) if bg.sum() >= 20 else float("nan")
+    mean_b12 = float(np.nanmean(b12[bg])) if (b12 is not None and bg.sum() >= 20) else float("nan")
     m = {
         "cloud_fraction": round(float(cloud.sum() / n), 4),
         "water_fraction": round(float(water.sum() / n), 4),
@@ -66,7 +68,7 @@ def detectability(scl, b12, dist, cfg):
         reason = "water"
     elif m["site_valid_fraction"] < cfg.min_site_valid:
         reason = "site_obscured"
-    elif np.isnan(mean_b12) or mean_b12 < cfg.min_swir_reflectance:
+    elif b12 is not None and (np.isnan(mean_b12) or mean_b12 < cfg.min_swir_reflectance):
         reason = "low_swir_reflectance"
     m["assessable"] = reason == ""
     m["reason"] = reason
@@ -77,7 +79,10 @@ def hotspot(b11, b12, scl, dist, cfg):
     """SWIR hot spot: strongest B12 pixel at the site vs local background.
 
     Flame emission raises B12 sharply and, unlike natural surfaces, makes B12/B11 exceed 1.
-    All three conditions (z-score, absolute excess, B12/B11) must hold.
+    Strong flames saturate both SWIR bands (apparent reflectance ~1.5), which drives B12/B11 back
+    to ~1; natural land never reaches SWIR reflectance near 1, so B12 >= hot_saturation_b12 also
+    counts. Needs z-score and absolute excess, plus (B12/B11 >= hot_ratio OR saturated B12).
+    (The saturation branch was added after inspecting one active site during development.)
     """
     valid = ~np.isin(scl, SCL_BAD_FOR_SWIR)
     site = (dist <= cfg.site_radius_m) & valid
@@ -92,7 +97,8 @@ def hotspot(b11, b12, scl, dist, cfg):
     z = (peak - med) / sig
     delta = peak - med
     ratio = float(b12[r, c] / b11[r, c]) if b11[r, c] > 0 else float("inf")
-    hot = bool(z >= cfg.hot_z and delta >= cfg.hot_min_delta and ratio >= cfg.hot_ratio)
+    flame_like = ratio >= cfg.hot_ratio or peak >= cfg.hot_saturation_b12
+    hot = bool(z >= cfg.hot_z and delta >= cfg.hot_min_delta and flame_like)
     return {"hot": hot, "b12_site_max": round(peak, 4), "b12_bg_median": round(float(med), 4),
             "z12": round(float(z), 2), "delta12": round(float(delta), 4),
             "ratio_b12_b11": round(ratio, 3), "hot_dist_m": round(float(dist[r, c]), 0)}

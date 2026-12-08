@@ -98,3 +98,28 @@ def test_tiny_patch_below_min_pixels_is_not_plume():
     b11t, b12t, b11r, b12r, scl, d = _pair()
     b12t[75:77, 75:77] *= 0.85                      # 4 pixels
     assert not methane_screen(b11t, b12t, b11r, b12r, scl, scl, d, CFG)["plume"]
+
+
+def test_scl_only_prescreen_rejects_cloud_without_swir():
+    _, _, scl, d = scene()
+    scl[:, :80] = 9
+    assert detectability(scl, None, d, CFG)["reason"] == "cloud"
+
+
+def test_scl_only_prescreen_passes_clear_scene_provisionally():
+    _, _, scl, d = scene()
+    m = detectability(scl, None, d, CFG)
+    assert m["assessable"] and m["mean_swir_b12"] is None
+
+
+def test_saturated_flame_with_ratio_near_one_is_hot():
+    b11, b12, scl, d = scene()
+    b12[75, 75], b11[75, 75] = 1.55, 1.56           # both bands saturated: ratio ~ 0.99
+    h = hotspot(b11, b12, scl, d, CFG)
+    assert h["ratio_b12_b11"] < 1.0 and h["hot"]
+
+
+def test_bright_unsaturated_pad_with_ratio_below_one_stays_not_hot():
+    b11, b12, scl, d = scene()
+    b12[75, 75], b11[75, 75] = 0.60, 0.65
+    assert not hotspot(b11, b12, scl, d, CFG)["hot"]
