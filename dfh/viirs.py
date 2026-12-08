@@ -61,6 +61,12 @@ def parse_csv(text: str) -> pd.DataFrame:
     return df
 
 
+def _scrub(text: str) -> str:
+    """Remove the MAP_KEY (a path segment after /csv/) from anything that may be printed."""
+    import re
+    return re.sub(r"(/api/(?:area|data_availability)/csv/)[^/\s'\"]+", r"\1***", text)
+
+
 def _get(url: str, tries: int = 5) -> str:
     last = None
     for i in range(tries):
@@ -74,7 +80,7 @@ def _get(url: str, tries: int = 5) -> str:
         except requests.RequestException as e:
             last = repr(e)
         time.sleep(2 ** i)
-    raise FirmsError(f"FIRMS request failed after retries ({last})")
+    raise FirmsError(f"FIRMS request failed after retries ({_scrub(str(last))})")
 
 
 def availability(key: str) -> pd.DataFrame:

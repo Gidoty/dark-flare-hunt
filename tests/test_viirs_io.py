@@ -55,3 +55,9 @@ def test_plan_reports_days_no_product_covers():
 def test_plan_chunks_never_exceed_five_days():
     jobs, _ = plan_requests(avail(), date(2025, 1, 1), date(2025, 1, 12))
     assert all(j[2] <= 5 for j in jobs)
+
+
+def test_error_text_never_contains_the_key():
+    from dfh.viirs import _scrub
+    msg = "HTTPSConnectionPool: Max retries with url: /api/area/csv/SECRETKEY123/VIIRS_SNPP_SP/1,2,3,4/5/2025-01-01"
+    assert "SECRETKEY123" not in _scrub(msg) and "csv/***/" in _scrub(msg)
