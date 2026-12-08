@@ -30,7 +30,17 @@ an account.
 
 ## 2. Night-time heat detections: NASA FIRMS VIIRS 375 m active fire
 
-*Added with the VIIRS stage (see below once that stage is committed).*
+| Field | Value |
+|---|---|
+| Service | NASA LANCE FIRMS Area API: `https://firms.modaps.eosdis.nasa.gov/api/area/csv/[MAP_KEY]/[SOURCE]/[west,south,east,north]/[1-5 days]/[YYYY-MM-DD]` |
+| Documentation | https://firms.modaps.eosdis.nasa.gov/api/area/ and https://firms.modaps.eosdis.nasa.gov/api/data_availability/ |
+| Sources queried | `VIIRS_SNPP_SP`, `VIIRS_NOAA20_SP`, `VIIRS_NOAA21_SP` (standard processing), falling back to the `_NRT` product only for dates SP does not yet cover. Which product served each date is recorded in `data/processed/viirs_summary.json`. |
+| Access | Free `MAP_KEY` (requested by the user, read from a gitignored `.env` file or the `FIRMS_MAP_KEY` environment variable, never committed). Limit: 5000 transactions per 10 minutes. |
+| Accessed | **Not yet retrieved at the time of this commit.** This line is replaced by the real access date when `python -m dfh.viirs` has run. |
+| Licence | NASA EOSDIS open data policy: the FIRMS product pages state the data are openly shared without restriction, with acknowledgement. See the product page https://www.earthdata.nasa.gov/data/instruments/viirs/near-real-time-data/viirs-i-band-375-m-active-fire-data and the EOSDIS Data Use and Citation Guidance linked from it. (That page could not be fetched from the build environment; re-check the wording before relying on it.) |
+| Used for | Night-time (`daynight == N`) detections within a configurable radius of each site, counted as distinct detection nights per month. |
+
+Algorithm reference for the product (title, journal and volume confirmed by a literature search; page range not independently checked): Schroeder, W. et al. (2014), the new VIIRS 375 m active fire detection data product, *Remote Sensing of Environment*, vol. 143.
 
 ## 3. Daytime imagery: Sentinel-2 L2A via Microsoft Planetary Computer
 
