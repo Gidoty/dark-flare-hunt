@@ -114,13 +114,16 @@ def methane_screen(b11_t, b12_t, b11_r, b12_r, scl_t, scl_r, dist, cfg):
        stronger methane absorption in B12 does not): s = dR12 - k * dR11, k fitted on background.
     3. Flag a plume if >= plume_min_pixels connected pixels have s below -max(plume_z * sigma,
        plume_min_delta) AND a B11 change no larger than plume_max_b11_ratio x the B12 change.
+       Changes larger than plume_max_delta are treated as surface change, and scenes whose
+       threshold exceeds plume_max_delta are reported as insensitive (no power), not "no plume".
+       (Both limits were added after the first pass produced only implausible 33-120% "plumes".)
        Negative = extra absorption in B12.
     """
     bad_t, bad_r = np.isin(scl_t, SCL_BAD_FOR_SWIR), np.isin(scl_r, SCL_BAD_FOR_SWIR)
     roi = dist <= cfg.bg_outer_m
     ok = roi & ~bad_t & ~bad_r & (b12_r >= 0.03) & (b11_r >= 0.03) & (b12_t > 0) & (b11_t > 0)
     bg = ok & (dist >= cfg.bg_inner_m)
-    out = {"plume": False, "n_pixels": 0, "min_signal": None, "sigma": None, "k": None}
+    out = {"plume": False, "n_pixels": 0, "min_signal": None, "sigma": None, "k": None, "sensitive": None}
     if bg.sum() < 200:
         out["note"] = "too_few_background_pixels"
         return out
@@ -134,9 +137,17 @@ def methane_screen(b11_t, b12_t, b11_r, b12_r, scl_t, scl_r, dist, cfg):
     s = d12 - k * d11
     _, sig = robust_stats(s[bg])
     thr = -max(cfg.plume_z * sig, cfg.plume_min_delta)
+    out["sensitive"] = bool(-thr <= cfg.plume_max_delta)
+    if not out["sensitive"]:
+        # Background noise is so high that the detection threshold exceeds any plausible methane
+        # signal: the screen has no power on this scene. Say so; do not report "no plume".
+        out.update({"sigma": round(float(sig), 4), "k": round(k, 3), "threshold": round(float(thr), 4),
+                    "note": "insensitive_noisy_background"})
+        return out
     # B11 absorbs CH4 much more weakly than B12, so a real plume pixel shows a B11 drop clearly
     # smaller than its B12 drop. A drop of similar size in both bands is a surface change.
-    cand = ok & (s <= thr) & (d11 >= cfg.plume_max_b11_ratio * d12)
+    # Drops larger than plume_max_delta are surface change (new bare ground, shadow, water), not gas.
+    cand = ok & (s <= thr) & (s >= -cfg.plume_max_delta) & (d11 >= cfg.plume_max_b11_ratio * d12)
     lab, n = ndimage.label(cand)
     biggest = int(np.bincount(lab.ravel())[1:].max()) if n else 0
     out.update({"plume": bool(biggest >= cfg.plume_min_pixels), "n_pixels": biggest,

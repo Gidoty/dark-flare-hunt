@@ -74,9 +74,15 @@ def process_site(cat, site, cfg):
             continue
         row["plume_ref_ids"] = ";".join(rows[r]["scene_id"] for r in refs)
         results = [methane_screen(b11, b12, store[r][0], store[r][1], scl, store[r][2], dist, s2c) for r in refs]
+        results_ok = [r for r in results if r.get("sensitive")]
+        if not results_ok:
+            row.update(plume_screen_run=False, plume=False, plume_refs_used=len(refs), plume_refs_agree=0,
+                       plume_note="insensitive_noisy_background")
+            continue
+        results = results_ok
         agree = sum(r["plume"] for r in results)
         best = max(results, key=lambda r: r["n_pixels"])
-        row.update(plume_screen_run=True, plume=bool(agree >= min(s2c.ref_agree, len(refs))),
+        row.update(plume_screen_run=True, plume=bool(agree >= min(s2c.ref_agree, len(results))),
                    plume_refs_used=len(refs), plume_refs_agree=int(agree),
                    plume_max_pixels=best["n_pixels"], plume_min_signal=best["min_signal"],
                    plume_sigma=best["sigma"])

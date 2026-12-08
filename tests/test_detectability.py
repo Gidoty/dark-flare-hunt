@@ -123,3 +123,17 @@ def test_bright_unsaturated_pad_with_ratio_below_one_stays_not_hot():
     b11, b12, scl, d = scene()
     b12[75, 75], b11[75, 75] = 0.60, 0.65
     assert not hotspot(b11, b12, scl, d, CFG)["hot"]
+
+
+def test_implausibly_large_drop_is_surface_change_not_plume():
+    b11t, b12t, b11r, b12r, scl, d = _pair()
+    b12t[70:85, 75:95] *= 0.30                      # 70% drop: not physically methane
+    assert not methane_screen(b11t, b12t, b11r, b12r, scl, scl, d, CFG)["plume"]
+
+
+def test_noisy_background_reports_insensitive_not_no_plume():
+    b11t, b12t, b11r, b12r, scl, d = _pair()
+    rng = np.random.default_rng(5)
+    b12t = b12t * (1 + rng.normal(0, 0.09, b12t.shape))   # 9% noise: threshold > plume_max_delta
+    r = methane_screen(b11t, b12t, b11r, b12r, scl, scl, d, CFG)
+    assert r["sensitive"] is False and not r["plume"] and r["note"] == "insensitive_noisy_background"
