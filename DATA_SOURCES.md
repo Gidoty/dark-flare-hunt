@@ -1,0 +1,50 @@
+# Data sources
+
+Every dataset used by this project, with the exact URL, the date it was accessed and its licence.
+Access date is the date the pipeline or the author retrieved it. Nothing in this repository is
+simulated; if a source cannot be reached the pipeline stops and says so.
+
+## 1. Flare site list: EOG VIIRS Nightfire MYC25Q4 (upstream gas flaring, 2012 to 2025)
+
+| Field | Value |
+|---|---|
+| Publisher | Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines |
+| Record | https://zenodo.org/records/23091822 (DOI 10.5281/zenodo.23091822), version 1.0 |
+| File used | `annual_flare_site_records.csv` via `https://zenodo.org/api/records/23091822/files/annual_flare_site_records.csv/content` |
+| SHA-256 | `a462555fcb03ecfa37bb1e04ed28127121bcdaaefa3c8a04a790f291eb2001cb` (matches the record's `CHECKSUMS.sha256`; the script refuses to run on a mismatch) |
+| Also read | `CHECKSUMS.sha256`, `README.md`, `data_dictionary.csv`, `country_codes.csv` from the same record |
+| Accessed | 2026-12-08 |
+| Licence | **CC BY-NC 4.0** (https://creativecommons.org/licenses/by-nc/4.0/): attribution required, **non-commercial use only**. Commercial use needs permission from the EOG (eog@mines.edu). |
+| Used for | Flare site coordinates (rounded to 4 decimals by the publisher), site ids, and the annual persistence fields used to choose sites (`regime`, `months_detected`, `bcm`). Derived files `data/sites.csv` and `data/control_sites.csv` contain a subset of these fields and carry the same licence. |
+
+Citation requested by the publisher: Zhizhin, M.; Ghosh, T.; Gleason, G.; Elvidge, C.D.; Bazilian, M.
+VIIRS Nightfire Upstream Gas-Flaring Volumes, 2012–2025: Annual Site, Country and Global Records and
+Monthly Series (MYC25Q4), Version 1.0 [Data set]. Zenodo, 2026. https://doi.org/10.5281/zenodo.23091822
+
+Notes: the catalogue has no onshore/offshore field and no operator field. Onshore status is established
+by this project from Sentinel-2 (see `scripts/select_sites.py`). No operator or company names are used.
+
+Other site lists considered and not used: the NOSDRA Gas Flare Tracker (gasflaretracker.ng), because
+a data licence could not be confirmed from public pages; the EOG subscriber VNF portal, which needs
+an account.
+
+## 2. Night-time heat detections: NASA FIRMS VIIRS 375 m active fire
+
+*Added with the VIIRS stage (see below once that stage is committed).*
+
+## 3. Daytime imagery: Sentinel-2 L2A via Microsoft Planetary Computer
+
+| Field | Value |
+|---|---|
+| Catalogue (STAC API) | https://planetarycomputer.microsoft.com/api/stac/v1, collection `sentinel-2-l2a` |
+| Collection page | https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-2-l2a |
+| Assets read | `SCL`, `B11`, `B12` cloud-optimised GeoTIFFs, windowed reads, signed with anonymous short-lived SAS tokens issued by `https://planetarycomputer.microsoft.com/api/sas/v1/token/` (no account, no key) |
+| Accessed | 2026-12-08 |
+| Licence | Copernicus Sentinel data terms (the STAC collection's `license` link: https://scihub.copernicus.eu/twiki/pub/SciHubWebPortal/TermsConditions/Sentinel_Data_Terms_and_Conditions.pdf). The collection's `license` field reads `proprietary`; the terms grant free, open access. Planetary Computer terms of use apply to the API. |
+| Used for | Surface reflectance in B11 (1.6 µm) and B12 (2.2 µm), the SCL scene classification (cloud, shadow, water, no data), and scene identifiers. Each result row links to its STAC item. |
+
+Contains modified Copernicus Sentinel data (2025).
+
+## 4. Python dependencies
+
+Open-source packages listed in `requirements.txt`, each under its own licence.

@@ -15,8 +15,8 @@ Every label is a candidate for expert review. None is a finding about any compan
 
 ## Planned stages
 
-1. Repo skeleton, licence (this commit)
-2. Open flare-site list and `DATA_SOURCES.md`
+1. Repo skeleton, licence (done)
+2. Open flare-site list and `DATA_SOURCES.md` (done: 17 onshore sites, see `data/sites.csv`)
 3. VIIRS night-time heat persistence
 4. Sentinel-2 hot spot, detectability and methane screen
 5. Results files and web map

@@ -1,0 +1,36 @@
+# All thresholds in one place. Every value is documented in README.md ("Method").
+# These are heuristic defaults chosen before looking at results; none is a published standard
+# unless the comment says so.
+
+[study]
+year = 2025                 # monitored year (switch to 2024 if 2025 FIRMS coverage is poor)
+baseline_start = "2023-01-01"   # VIIRS timeline start (persistence baseline needs history)
+bbox = [4.0, 4.8, 6.8, 8.6]     # south, west, north, east (Niger Delta region) for FIRMS queries
+
+[viirs]
+match_radius_m = 750        # a detection counts for a site if within this distance
+active_min_nights = 2       # a month is "active" if >= this many distinct detection nights
+persist_window_months = 6   # persistence is judged over a rolling window of this many months
+persist_min_active = 5      # ...requiring at least this many active months in the window
+gap_min_months = 3          # sustained gap = this many consecutive assessable, inactive months
+region_min_share = 0.5      # a month is regionally assessable if >= this share of control sites were detected
+
+[s2]
+window_px = 75              # half-width of the read window in 20 m pixels (75 -> 3 km box)
+site_radius_m = 200         # search radius around the site for the hot pixel
+bg_inner_m = 500            # background ring inner radius
+bg_outer_m = 1400           # background ring outer radius
+max_cloud_fraction = 0.20   # NOT_ASSESSABLE above this cloud+shadow+cirrus share of the window
+max_water_fraction = 0.50   # NOT_ASSESSABLE above this water share of the window
+min_site_valid = 0.80       # share of valid (non-cloud, non-water, non-nodata) pixels in site area
+min_swir_reflectance = 0.05 # NOT_ASSESSABLE if mean background B12 surface reflectance is below this
+hot_z = 5.0                 # hot spot: B12 robust z-score vs background >=
+hot_min_delta = 0.03        # ...and B12 excess over background (reflectance units) >=
+hot_ratio = 1.0             # ...and absolute B12/B11 at the hot pixel >= this (flame emits more in B12 than surfaces reflect)
+plume_z = 4.0               # methane screen: robust z (negative) of the B12 change >=
+plume_min_delta = 0.015     # ...and fractional B12 drop >= this
+plume_max_b11_ratio = 0.5   # ...and B11 drop <= this x the B12 drop (otherwise it is a surface change)
+plume_min_pixels = 12       # ...over at least this many connected pixels (~0.5 ha at 20 m)
+n_references = 3            # clean reference scenes per site
+ref_agree = 2               # plume must show against at least this many references
+viirs_match_days = 1        # +/- days for S2 vs VIIRS agreement in validation

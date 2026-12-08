@@ -9,3 +9,4 @@ requests>=2.31
 python-dotenv>=1.0
 matplotlib>=3.8
 pytest>=8.0
+scipy>=1.11
