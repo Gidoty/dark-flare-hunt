@@ -9,11 +9,21 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<a class="skip" href="#map">Skip to map</a>
 <header class="top">
-  <div class="brand"><strong>Dark Flare Hunt</strong><span class="tag">prototype</span></div>
+  <a class="brand" href="#/" aria-label="Dark Flare Hunt, home">
+    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1c2630"/><path d="M12 4c1 3.2 4.6 5 4.6 9.2A4.6 4.6 0 0 1 12 18a4.6 4.6 0 0 1-4.6-4.8c0-2 1.2-3.1 2.2-4.3.3 1.1.8 1.8 1.5 2.1C11 8.4 11 6.2 12 4z" fill="#d95f02"/></svg>
+    <span class="brand-name">Dark Flare Hunt</span><span class="tag">prototype</span>
+  </a>
+  <label class="search"><span class="sr">Find a site</span><input id="search" type="search" placeholder="Find site, e.g. s_3807" list="site-ids" autocomplete="off"></label>
+  <datalist id="site-ids"></datalist>
   <p class="top-note">Every label is a <em>candidate for review</em>, not a finding about anyone.</p>
+  <button id="menu-btn" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+    <span></span><span></span><span></span>
+  </button>
 </header>
 <div id="banner" class="banner" hidden></div>
+
 <main class="layout">
   <div id="map" role="application" aria-label="Map of flare sites"></div>
   <aside id="panel" class="panel" aria-live="polite">
@@ -21,6 +31,50 @@
     <div id="panel-body" class="panel-body"></div>
   </aside>
 </main>
+
+<div id="scrim" class="scrim" hidden></div>
+<nav id="menu" class="menu" aria-label="Main menu" hidden>
+  <div class="menu-head"><strong>Menu</strong><button id="menu-close" class="icon-btn" aria-label="Close menu">&times;</button></div>
+  <div class="menu-scroll">
+    <ul class="menu-list">
+      <li><a href="#/" data-route="map">Map</a></li>
+      <li><a href="#/sites" data-route="sites">Sites table</a></li>
+      <li><a href="#/summary" data-route="summary">Results and validation</a></li>
+      <li><a href="#/method" data-route="method">How it works</a></li>
+      <li><a href="#/data" data-route="data">Data and downloads</a></li>
+      <li><a href="#/about" data-route="about">About and limitations</a></li>
+      <li><a href="https://github.com/Gidoty/dark-flare-hunt" target="_blank" rel="noopener">Source code on GitHub &#8599;</a></li>
+    </ul>
+    <section class="opts">
+      <h3>Map options</h3>
+      <fieldset><legend>Basemap</legend>
+        <label class="chk"><input type="radio" name="base" value="osm" checked> Streets (OpenStreetMap)</label>
+        <label class="chk"><input type="radio" name="base" value="topo"> Terrain (OpenTopoMap)</label>
+        <label class="chk"><input type="radio" name="base" value="none"> Plain (no tiles)</label>
+      </fieldset>
+      <fieldset><legend>Show classes</legend><div id="class-filters"></div></fieldset>
+      <fieldset><legend>Show sites</legend>
+        <label class="chk"><input type="radio" name="grp" value="all" checked> All</label>
+        <label class="chk"><input type="radio" name="grp" value="active"> Persistent flares in 2025</label>
+        <label class="chk"><input type="radio" name="grp" value="gap"> Earlier-persistent, quiet in 2025</label>
+        <label class="chk"><input type="checkbox" id="f-conflict"> Only sites with conflicting evidence</label>
+      </fieldset>
+      <fieldset><legend>Marker size</legend>
+        <label class="chk"><input type="radio" name="size" value="fixed" checked> Same size</label>
+        <label class="chk"><input type="radio" name="size" value="nights"> By VIIRS detection nights in 2025</label>
+      </fieldset>
+      <button id="reset-opts" class="btn">Reset options</button>
+    </section>
+  </div>
+</nav>
+
+<div id="page" class="page" hidden role="dialog" aria-modal="true" aria-labelledby="page-title">
+  <div class="page-inner">
+    <div class="page-bar"><a href="#/" class="btn">&larr; Back to map</a><button id="page-close" class="icon-btn" aria-label="Close page">&times;</button></div>
+    <article id="page-body"></article>
+  </div>
+</div>
+
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="js/app.js"></script>
 </body>

@@ -133,7 +133,9 @@ def main(s2_only: bool = False):
     (PROC / "sites_results.json").write_text(json.dumps(res, indent=1, default=_clean))
     pd.DataFrame(flat).to_csv(PROC / "sites_results.csv", index=False)
     (ROOT / "docs" / "data").mkdir(parents=True, exist_ok=True)
-    shutil.copy(PROC / "sites_results.json", ROOT / "docs" / "data" / "sites_results.json")
+    for name in ("sites_results.json", "sites_results.csv", "viirs_monthly.csv", "s2_scenes.csv"):
+        if (PROC / name).exists():
+            shutil.copy(PROC / name, ROOT / "docs" / "data" / name)
     print("site classes:", n_by, "| rows:", len(flat), "| VIIRS:", meta["viirs_status"])
 
 

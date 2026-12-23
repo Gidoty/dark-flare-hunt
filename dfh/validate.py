@@ -70,6 +70,9 @@ def main():
            "active_group": summarize(d[d.group == "active"]), "gap_group": summarize(d[d.group == "gap"]),
            "per_site": {sid: summarize(g) for sid, g in d.groupby("site_id")}}
     (PROC / "validation.json").write_text(json.dumps(out, indent=1))
+    docs_data = PROC.parent.parent / "docs" / "data"
+    docs_data.mkdir(parents=True, exist_ok=True)
+    (docs_data / "validation.json").write_text(json.dumps(out, indent=1))
     print(json.dumps({k: out[k] for k in ("all_sites", "active_group", "gap_group")}, indent=1))
 
 

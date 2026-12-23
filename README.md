@@ -109,6 +109,10 @@ Reference = a VIIRS detection night within 1 day of the Sentinel-2 date, on the 
 - **Overall agreement: 58 of 66 = 87.9%.**
 - Small sample from 17 sites and one year. These numbers say the hot-spot test is consistent with VIIRS here. They do not say it generalises.
 
+## Web map
+
+The site in `docs/` has a hamburger menu at the top right. It opens a sortable sites table, a results and validation page, a method page, data downloads, and map options (basemap, class filters, conflicting-evidence filter, marker size). All figures are read from the data files in `docs/data/`.
+
 ## Limitations
 
 - **Cloud.** 97% of Sentinel-2 scenes are unusable. Most site-dates are NOT_ASSESSABLE, and a single clear scene is weak evidence.

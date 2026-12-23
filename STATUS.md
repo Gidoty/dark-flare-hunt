@@ -46,3 +46,10 @@ Only 66 of 1,997 scenes (3.3%) were assessable.
 1. Enable GitHub Pages: Settings, Pages, Source "Deploy from a branch", branch `main`, folder `/docs`.
 2. Have a person look at the `s_3807` scenes (links in the map panel) and the 5 plume candidates.
 3. Scale up per the README funding section.
+
+## Web interface (update)
+- Header with a hamburger menu at the top right and a site search box.
+- Menu pages (hash routes, shareable): Sites table (sortable, filterable, CSV download), Results and validation, How it works, Data and downloads, About and limitations.
+- Map options in the menu: basemap (OpenStreetMap, OpenTopoMap, plain), class filters, group filter, "conflicting evidence only", marker size by 2025 VIIRS nights.
+- Every number on these pages is computed in the browser from `docs/data/*.json`/`.csv`, which `dfh.build` and `dfh.validate` copy there.
+- Not included: a satellite basemap, because its terms were not checked for this use.
