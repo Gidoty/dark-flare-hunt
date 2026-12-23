@@ -124,3 +124,4 @@ label.chk{font-size:13px;display:flex;gap:6px;align-items:center;margin:6px 0}
   .page{inset:var(--top) 0 0 0}
   .bars .r{grid-template-columns:100px 1fr 60px}
 }
+.proto{background:#eef3f8;border:1px solid #cfdbe8;border-left:4px solid var(--accent);border-radius:6px;padding:8px 10px;font-size:13px;margin:0 0 12px}

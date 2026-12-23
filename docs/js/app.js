@@ -37,7 +37,7 @@
 
   function overview() {
     var m = data.meta, counts = m.site_class_counts || {}, n = data.sites.length;
-    var h = '<h2>Niger Delta flare sites, ' + esc(m.year) + '</h2>' +
+    var h = '<p class="proto"><b>Prototype.</b> Early-stage research tool. Results are not validated against operator data and every label is a candidate for review.</p><h2>Niger Delta flare sites, ' + esc(m.year) + '</h2>' +
       '<p class="muted small">' + n + ' known onshore sites checked against NASA FIRMS VIIRS night heat and Sentinel-2 daytime imagery. Click a marker.</p>' +
       '<ul class="legend">';
     ORDER.forEach(function (c) {
@@ -96,7 +96,7 @@
       if (!rows.length) { el('scene-list').innerHTML = '<p class="small muted">' + (only ? 'No assessable Sentinel-2 scenes in ' + esc(data.meta.year) + ' (cloud, water or low reflectance).' : 'No scenes.') + '</p>'; return; }
       var t = '<table class="scenes"><tr><th>Date</th><th>Class</th><th>Detail</th><th>Scene</th></tr>';
       rows.forEach(function (r) {
-        var det = r.assessable ? ((r.hot ? 'SWIR hot spot' : 'no SWIR hot spot') + ' (z=' + (r.hot_z12 == null ? '-' : r.hot_z12) + '); ' + (r.plume_screen_run ? 'methane screen: ' + r.plume_refs_agree + ' of ' + r.plume_refs_used + ' references agree' : 'methane screen not run (too few clean references or too noisy)')) : esc(r.reason || 'not assessable') + ', cloud ' + Math.round(100 * (r.cloud_fraction || 0)) + '%';
+        var det = r.assessable ? ((r.hot ? 'SWIR hot spot' : 'no SWIR hot spot') + ' (z=' + (r.hot_z12 == null ? '-' : r.hot_z12) + '); ' + (r.plume_screen_run ? 'methane screen run: ' + Math.round(r.plume_refs_agree || 0) + ' reference scenes agree on a plume (' + ((((data.meta.s2 || {}).config || {}).s2 || {}).ref_agree || 2) + ' needed)' : 'methane screen not run (too few clean references or too noisy)')) : esc(r.reason || 'not assessable') + ', cloud ' + Math.round(100 * (r.cloud_fraction || 0)) + '%';
         t += '<tr><td>' + esc(r.date) + '</td><td><span class="chip" style="background:' + COLORS[r.class] + '"></span>' + esc(LABELS[r.class][0]) + '</td><td>' + det + '</td><td><a href="' + esc(r.source_link) + '" target="_blank" rel="noopener" title="' + esc(r.scene_id) + '">STAC</a></td></tr>';
       });
       el('scene-list').innerHTML = t + '</table>';
@@ -279,7 +279,7 @@
       '<p class="small muted">Exact URLs and access dates are in <a href="https://github.com/Gidoty/dark-flare-hunt/blob/main/DATA_SOURCES.md" target="_blank" rel="noopener">DATA_SOURCES.md</a>. Because the site list is CC BY-NC, derived site results are for non-commercial use. The code is MIT.</p>';
   };
   PAGES.about = function () {
-    return '<h1 id="page-title">About and limitations</h1>' +
+    return '<h1 id="page-title">About and limitations</h1><div class="callout"><b>This is a prototype.</b> It covers ' + data.sites.length + ' sites and one year, only ' + sceneCounts().assessable + ' of ' + sceneCounts().total + ' Sentinel-2 scenes were assessable, and nothing here is validated against operator data.</div>' +
       '<p>Dark Flare Hunt is an open prototype that checks known onshore gas flare sites in the Niger Delta against free satellite data. It labels sites as <em>candidates for review</em>. It makes no claim about any company or person, and no operator is named.</p>' +
       '<div class="callout"><b>A flag is a reason to look, not a finding.</b> A site can be dark because it is shut in, under maintenance or decommissioned.</div>' +
       '<h2>Limitations</h2><ul>' + LIMITS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
@@ -288,6 +288,7 @@
   };
 
   /* ---------- routing ---------- */
+  var allPts = [], wasSite = false;
   function route() {
     var h = (location.hash || '#/').replace(/^#\/?/, ''), parts = h.split('/'), name = parts[0] || 'map';
     openMenu(false, true);
@@ -303,7 +304,8 @@
       var site = data.sites.filter(function (s) { return s.site_id === parts[1]; })[0];
       if (!visible(site)) { opts.classes[site.site_class] = true; var cb = document.querySelector('[data-class=' + site.site_class + ']'); if (cb) cb.checked = true; opts.group = 'all'; opts.conflict = false; applyOpts(); }
       select(parts[1]); map.setView([site.lat, site.lon], Math.max(map.getZoom(), 12));
-    } else overview();
+    } else { overview(); if (wasSite) map.fitBounds(allPts, {padding: [40, 40]}); }
+    wasSite = (name === 'site');
   }
 
   function init(d) {
@@ -319,7 +321,7 @@
       var m = L.circleMarker([s.lat, s.lon], {radius: 9, fillColor: COLORS[s.site_class], fillOpacity: .95, color: '#3b4650', weight: 1.5})
         .bindTooltip(s.site_id + ': ' + LABELS[s.site_class][0]);
       m.on('click', function () { location.hash = '#/site/' + s.site_id; });
-      markers[s.site_id] = m; pts.push([s.lat, s.lon]);
+      markers[s.site_id] = m; pts.push([s.lat, s.lon]); allPts.push([s.lat, s.lon]);
     });
     buildMenu(); applyOpts();
     map.fitBounds(pts, {padding: [40, 40]});
