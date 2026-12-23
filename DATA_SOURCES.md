@@ -58,3 +58,8 @@ Contains modified Copernicus Sentinel data (2025).
 ## 4. Python dependencies
 
 Open-source packages listed in `requirements.txt`, each under its own licence.
+
+## Satellite basemap (display only)
+- Sentinel-2 cloudless 2024 by EOX IT Services GmbH, WMTS `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg`, info at https://s2maps.eu.
+- Licence: free for non-commercial use with attribution ("Contains modified Copernicus Sentinel data 2024"), per EOX release notes for the 2022 to 2024 layers. Checked from search results, not from the licence page itself. Not used in any result.
+- Accessed: not fetched in the build sandbox (host not allowed there).

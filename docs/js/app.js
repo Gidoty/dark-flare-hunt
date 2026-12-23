@@ -27,6 +27,7 @@
   var opts = {classes: {}, group: 'all', conflict: false, size: 'fixed', base: 'osm'};
   var BASES = {
     osm: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}],
+    sat: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg', {maxZoom: 18, maxNativeZoom: 14, attribution: '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> by <a href="https://eox.at" target="_blank" rel="noopener">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2024)'}],
     topo: ['https://tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom: 17, attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'}]
   };
   var pct = function (x) { return x == null ? 'n/a' : Math.round(1000 * x) / 10 + '%'; };
@@ -272,6 +273,7 @@
       '<tr><td><a href="https://doi.org/10.5281/zenodo.23091822" target="_blank" rel="noopener">EOG VIIRS Nightfire MYC25Q4</a> (Zenodo)</td><td>Site list</td><td>CC BY-NC 4.0, non-commercial</td></tr>' +
       '<tr><td><a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener">NASA FIRMS</a> VIIRS 375 m</td><td>Night heat detections</td><td>NASA open data policy</td></tr>' +
       '<tr><td><a href="https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a" target="_blank" rel="noopener">Sentinel-2 L2A</a> via Planetary Computer</td><td>Daytime SWIR imagery</td><td>Copernicus open licence. Contains modified Copernicus Sentinel data.</td></tr>' +
+      '<tr><td><a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless 2024</a> (EOX)</td><td>Satellite basemap</td><td>Free for non-commercial use with attribution. Contains modified Copernicus Sentinel data 2024.</td></tr>' +
       '<tr><td>OpenStreetMap, OpenTopoMap</td><td>Basemaps</td><td>ODbL, CC-BY-SA. Attribution on the map.</td></tr>' +
       '<tr><td>Leaflet 1.9.4</td><td>Map library</td><td>BSD-2</td></tr></tbody></table></div>' +
       '<p class="small muted">Exact URLs and access dates are in <a href="https://github.com/Gidoty/dark-flare-hunt/blob/main/DATA_SOURCES.md" target="_blank" rel="noopener">DATA_SOURCES.md</a>. Because the site list is CC BY-NC, derived site results are for non-commercial use. The code is MIT.</p>';
